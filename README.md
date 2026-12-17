@@ -36,34 +36,34 @@ So it reasons from the Clever side:
 A car parked on a Norlys plug, or parked without charging, can't be seen.
 Always check that a Norlys plug says **Available** in Monta before you drive over.
 
-## Setup
+## Setup: 4 options
 
-### 1. Phone notifications (ntfy)
-Install **ntfy** from the Play Store and subscribe to your private topic name.
-Keep the topic name private: anyone who knows it can read or send messages.
+These are **four separate ways** to see the status. They're **alternatives, not
+steps**: set up whichever you like, one or several, in any order. Each works on
+its own.
 
-### 2. Status icon on the phone
+| Option | What you get | Needs |
+|---|---|---|
+| [A. Status page](#option-a-status-page-tap-to-check) | Tap an icon → full status page | Phone browser |
+| [B. Android widget](#option-b-android-home-screen-widget-kwgt) | Always-visible coloured number on the home screen | KWGT app |
+| [C. Push alerts from your Mac](#option-c-push-alerts-from-your-mac) | Phone + Mac pop-up when a space frees up / fills | Mac on, ntfy app |
+| [D. Push alerts from GitHub](#option-d-push-alerts-from-github-actions-not-recommended) | Same alerts, run by GitHub | Unreliable timing |
+
+A and B show the status when **you look**; C and D **tell you** when it changes.
+
+---
+
+### Option A: Status page (tap to check)
+
 1. GitHub repo → **Settings → Pages** → Branch: **main**, **/ (root)** → **Save**.
 2. On the phone, open <https://jinglinzhao.github.io/charger-watch/> in Chrome →
    **⋮ → Add to home screen**.
 
-### 3. Run the watcher on your Mac
-1. Put your ntfy topic name in a file called `ntfy_topic.txt` in this folder
-   (one line). It's listed in `.gitignore`, so it never goes to GitHub.
-2. In Terminal:
-   ```bash
-   cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/app/charger-watch
-   bash run_on_mac.sh
-   ```
-3. Leave the window open. It checks every 5 minutes and keeps the Mac awake
-   (not when the lid is closed). Press **Ctrl+C** to stop.
+Tap the icon any time; the page refreshes every minute while open.
 
-The first time, macOS may ask to allow notifications from "Script Editor":
-allow it, so the pop-ups show.
+---
 
-To check the status once without notifications: `python charger_watch.py status`.
-
-### 4. Home-screen widget on Android (KWGT)
+### Option B: Android home-screen widget (KWGT)
 
 <img src="docs/widget.png" alt="Widget: yellow tile with a big 1 over a faint lightning bolt" width="135">
 
@@ -101,9 +101,30 @@ It updates by itself whenever the screen is on, about once a minute.
 If a number seems stale, lock and unlock the phone. If it still lags, KWGT app
 → Settings → Advanced options → **Update mode: Fast** (uses more battery).
 
-## Settings
+---
 
-Change them at the top of `run_on_mac.sh`:
+### Option C: Push alerts from your Mac
+
+You get a message on your phone (ntfy) **and** a macOS pop-up when a Clever car
+leaves ("Parking may be free") and when both spaces are taken again
+("Parking full again"). Runs only while your Mac is on with the window open.
+
+1. Install **ntfy** on your phone from the Play Store and subscribe to a private
+   topic name. Keep it private: anyone who knows it can read or send messages.
+2. Put the same topic name in a file called `ntfy_topic.txt` in this folder
+   (one line). It's listed in `.gitignore`, so it never goes to GitHub.
+3. In Terminal:
+   ```bash
+   cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/app/charger-watch
+   bash run_on_mac.sh
+   ```
+4. Leave the window open. It checks every 5 minutes and keeps the Mac awake
+   (not when the lid is closed). Press **Ctrl+C** to stop.
+
+The first time, macOS may ask to allow notifications from "Script Editor":
+allow it, so the pop-ups show.
+
+**Settings** (top of `run_on_mac.sh`):
 
 | Setting | Current | Meaning |
 |---|---|---|
@@ -111,18 +132,26 @@ Change them at the top of `run_on_mac.sh`:
 | `WEEKDAYS_ONLY` | `1` | `1` = quiet on Sat/Sun, `0` = every day |
 | `NOTIFY_WHEN_GONE` | `1` | `1` = also message when both spaces are taken again |
 
-Stop the watcher with Ctrl+C and start it again for a change to take effect.
-Changes outside the active hours are kept and sent when the hours start, so the
-first message of the morning tells you where things stand.
+Stop with Ctrl+C and start again for a change to take effect. Changes outside the
+active hours are kept and sent when the hours start, so the first message of the
+morning tells you where things stand.
 
-## GitHub Actions (not recommended)
+---
+
+### Option D: Push alerts from GitHub Actions (not recommended)
 
 `.github/workflows/charger-watch.yml` can run the same check on GitHub every
-5 minutes, using a repository secret `NTFY_TOPIC`. In practice GitHub's
-scheduler didn't start any scheduled runs for this repo, and GitHub says
-scheduled runs can be delayed or dropped when it's busy. The Mac watcher is
-more reliable. To avoid double messages, disable the workflow: **Actions →
-charger-watch → ⋯ → Disable workflow**.
+5 minutes, so it works even when your Mac is off. Setup: install **ntfy** on the
+phone (as in Option C), add a repository secret `NTFY_TOPIC` with your topic
+name (**Settings → Secrets and variables → Actions**), and enable the workflow
+under **Actions**. Its settings are in the workflow file under
+`- name: Check charger` → `env:`.
+
+In practice GitHub's scheduler didn't start any scheduled runs for this repo,
+and GitHub says scheduled runs can be delayed or dropped when it's busy, so
+Option C is more reliable. Use **C or D, not both**, or you'll get every alert
+twice. To turn D off: **Actions → charger-watch → ⋯ → Disable workflow**.
+
 
 ## Other commands
 
