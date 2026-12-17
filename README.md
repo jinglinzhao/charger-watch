@@ -15,6 +15,7 @@ The site has **4 plugs** (2 Norlys + 2 Clever) but only **2 parking spaces**.
 | Part | What you get | Where it runs |
 |---|---|---|
 | Status page (`index.html`) | Tap the home-screen icon → **Full**, **Maybe 1 space** or **Likely free**, plus the live Clever count. Refreshes every minute. | GitHub Pages (free, always on) |
+| Android widget (KWGT) | A 1×1 home-screen tile: the number of free Clever plugs on red / yellow / green, no tapping needed. | Your phone |
 | Watcher (`charger_watch.py` + `run_on_mac.sh`) | Push message on your phone (ntfy) **and** a macOS pop-up when a Clever car leaves, and again when the spaces fill up. Weekdays 07:00–17:00. | Your Mac, while the Terminal window is open |
 
 ### What it can see
@@ -61,6 +62,44 @@ The first time, macOS may ask to allow notifications from "Script Editor":
 allow it, so the pop-ups show.
 
 To check the status once without notifications: `python charger_watch.py status`.
+
+### 4. Home-screen widget on Android (KWGT)
+
+<img src="docs/widget.png" alt="Widget: yellow tile with a big 1 over a faint lightning bolt" width="135">
+
+A 1×1 tile that shows the number of **free Clever plugs** and is coloured by it:
+**0 = red** (full), **1 = yellow** (maybe a space), **2 = green**, grey = no data.
+It updates by itself whenever the screen is on, about once a minute.
+
+1. Install **KWGT** (Kustom Widget Maker) from the Play Store.
+2. Long-press the home screen → **Widgets** → **KWGT 1x1** → place it → tap it
+   to open the editor and pick an empty preset.
+3. **Store the number:** **GLOBALS** tab → **+** (top right) → Title `free`,
+   Type **Text** → OK → tap the value and paste:
+   ```
+   $wg("https://clever.dk/api/v2/chargers/location/9c4cca79-5cbf-ea11-a812-000d3ad97943?t=" + df(hhmm), json, ".plugs[0].available")$
+   ```
+   The `?t=` + time part changes every minute so KWGT fetches fresh data
+   instead of reusing its ~30-minute cache.
+4. **Coloured, half-transparent background:** **BACKGROUND** tab → Type
+   **Solid color** → tick the square on the right of **Color** → tap the
+   **calculator** icon in the top bar (switches it to a formula) → tap the
+   value and paste:
+   ```
+   $if(gv(free)="", "#808A8F98", gv(free)=0, "#80E5484D", gv(free)=1, "#80F5B400", "#802FBF71")$
+   ```
+   Colours are `#AARRGGBB`: the leading `80` = 50 % opacity
+   (`B3` more solid, `4D` more see-through).
+5. **The number:** **ITEMS** → **+** → **Text** → tap the text value and paste
+   `$gv(free)$` → Size ≈ 60 (or bigger), colour white, centred (offsets 0).
+6. **Lightning bolt behind it:** **ITEMS** → **+** → **Font Icon** → pick a
+   lightning/bolt icon → Size ≈ 110 → colour `#59FFFFFF` (white, 35 %) →
+   centred. In the ITEMS list, drag the icon's **⋮⋮** handle **above** the Text
+   row so it's drawn behind the number.
+7. Tap **save** (floppy icon).
+
+If a number seems stale, lock and unlock the phone. If it still lags, KWGT app
+→ Settings → Advanced options → **Update mode: Fast** (uses more battery).
 
 ## Settings
 
