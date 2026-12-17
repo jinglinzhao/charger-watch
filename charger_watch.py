@@ -102,7 +102,21 @@ def monta_token():
     return token
 
 
+def mac_popup(title, message):
+    """Show a normal macOS notification (only when running on a Mac)."""
+    if sys.platform != "darwin":
+        return
+    import subprocess
+    esc = lambda s: s.replace("\\", "\\\\").replace('"', '\\"')
+    script = f'display notification "{esc(message)}" with title "{esc(title)}" sound name "Glass"'
+    try:
+        subprocess.run(["osascript", "-e", script], timeout=10, check=False)
+    except Exception as e:
+        print(f"Mac notification failed: {e}", file=sys.stderr)
+
+
 def notify(title, message, priority="default", tags="electric_plug"):
+    mac_popup(title, message)
     topic = env("NTFY_TOPIC")
     if not topic:
         print(f"[no NTFY_TOPIC set] {title}: {message}")
