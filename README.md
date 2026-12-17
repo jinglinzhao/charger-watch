@@ -1,97 +1,99 @@
 # Charger watch – Diplomvej 381
 
-Sends a push notification to your phone when a parking space may have opened up
-at the DTU Science Park chargers, Diplomvej 381.
+Tells you when a parking space may be free at the DTU Science Park EV chargers
+(Diplomvej 381, Kongens Lyngby), so you know whether it's worth going.
 
-The site has 4 plugs (2 Norlys + 2 Clever) but only **2 parking spaces**.
+The site has **4 plugs** (2 Norlys + 2 Clever) but only **2 parking spaces**.
 
-## What it can see
-- **Clever:** live data from Clever's public web map, `clever.dk/ladekort`. This
-  is not an official API, so it can change without warning.
-- **Norlys:** not available. These plugs belong to DTU Science Park and aren't
-  in Monta's open data, and Monta's API refuses access to them. Tested
-  17 Dec 2026.
+**Live status page:** <https://jinglinzhao.github.io/charger-watch/>
+(add it to your phone's home screen for a one-tap status icon)
 
-So it watches the Clever side and messages you when a **Clever car leaves**,
-which means one fewer car takes up the 2 spaces:
+## What it does
 
-| Clever plugs in use | Message |
-|---|---|
-| 2 → 1 or 0 | "Parking may be free at Diplomvej 381" |
-| stays below 2 | nothing more (no spam) |
-| back to 2 | nothing, unless `NOTIFY_WHEN_GONE` is `1` |
-
-When you get the message, open the Monta or Norlys app and check that a Norlys
-plug says **Available** before you drive over. A car parked on a Norlys plug
-can't be seen.
-
-It checks every 5 minutes on weekdays from 07:00 to 20:00.
-
-## Setup (about 10 minutes, one time)
-
-### 1. ntfy on your phone
-Install **ntfy** from the App Store and subscribe to your private topic name.
-
-### 2. Test on your Mac
-```bash
-python charger_watch.py status
-```
-It should print something like `Clever 0/2 available`.
-
-### 3. Let GitHub run it every 5 minutes (free)
-1. Create a **public** repo at github.com/new, e.g. `charger-watch`. Public repos
-   get unlimited free Actions minutes. Your topic name stays hidden as a secret.
-2. Upload `charger_watch.py` and `.github/workflows/charger-watch.yml`, keeping
-   the folder path.
-3. Go to **Settings → Secrets and variables → Actions → New repository secret**:
-   name `NTFY_TOPIC`, value = your ntfy topic name.
-4. Go to the **Actions** tab → charger-watch → **Run workflow** to test.
-   The log shows the current status.
-
-## Settings (in the workflow file)
-| Setting | Default | Meaning |
+| Part | What you get | Where it runs |
 |---|---|---|
-| `ACTIVE_HOURS` | `7-20` | Hours to notify, Copenhagen time |
-| `WEEKDAYS_ONLY` | `1` | Quiet on weekends |
-| `NOTIFY_WHEN_GONE` | `0` | `1` = also notify when both spaces are taken again |
+| Status page (`index.html`) | Tap the home-screen icon → **Full**, **Maybe 1 space** or **Likely free**, plus the live Clever count. Refreshes every minute. | GitHub Pages (free, always on) |
+| Watcher (`charger_watch.py` + `run_on_mac.sh`) | Push message on your phone (ntfy) **and** a macOS pop-up when a Clever car leaves, and again when the spaces fill up. Weekdays 07:00–17:00. | Your Mac, while the Terminal window is open |
 
-**How to change a setting**
+### What it can see
+- **Clever:** live data from Clever's public web map (`clever.dk/ladekort`).
+  This is not an official API, so it can change without warning.
+- **Norlys:** not available. These plugs belong to DTU Science Park and aren't in
+  Monta's open data, and Monta's API refuses access to them (tested 17 Dec 2026).
+  Check the Monta or Norlys app for these.
 
-They're in `.github/workflows/charger-watch.yml`, under the step
-`- name: Check charger` → `env:`. Each line looks like this:
+So it reasons from the Clever side:
 
-```yaml
-          ACTIVE_HOURS: "7-20"
-          WEEKDAYS_ONLY: "1"
-          NOTIFY_WHEN_GONE: "0"
-```
+| Cars on Clever plugs | Status page | Message |
+|---|---|---|
+| 2 | **Full**: both spaces taken | "Parking full again" (when it changes to this) |
+| 1 | **Maybe 1 space**: free unless a car is on a Norlys plug | "Parking may be free" (when it changes from Full) |
+| 0 | **Likely free** | (no new message) |
 
-To change one, either:
-- **On GitHub:** open the repo → **Code** → `.github/workflows/charger-watch.yml`
-  → pencil icon (Edit) → change the value between the quotes → **Commit changes**.
-- **On your Mac:** edit the file in a text editor, then
-  `git commit -am "Change settings" && git push`.
+A car parked on a Norlys plug, or parked without charging, can't be seen.
+Always check that a Norlys plug says **Available** in Monta before you drive over.
 
-The new value takes effect from the next run.
+## Setup
 
-Examples:
-- Only notify 8:00–17:00: `ACTIVE_HOURS: "8-17"`
-- Get a message when the spaces fill up again: `NOTIFY_WHEN_GONE: "1"`
-- Include weekends: set `WEEKDAYS_ONLY: "0"` **and** change the `cron` line's
-  ending `1-5` to `*`. The cron line decides when checks run, and
-  `WEEKDAYS_ONLY` decides when messages are sent.
+### 1. Phone notifications (ntfy)
+Install **ntfy** from the Play Store and subscribe to your private topic name.
+Keep the topic name private: anyone who knows it can read or send messages.
 
-**When checks run (the `cron` line)**
+### 2. Status icon on the phone
+1. GitHub repo → **Settings → Pages** → Branch: **main**, **/ (root)** → **Save**.
+2. On the phone, open <https://jinglinzhao.github.io/charger-watch/> in Chrome →
+   **⋮ → Add to home screen**.
 
-`- cron: "*/5 6-18 * * 1-5"` means every 5 minutes, hours 6–18 **UTC**,
-Monday–Friday. UTC is 1 hour behind Copenhagen in winter and 2 hours behind in
-summer, so `6-18` is about 07:00–20:00 in winter. To check every 10 minutes,
-use `*/10`. GitHub can delay scheduled runs by a few minutes when it's busy.
+### 3. Run the watcher on your Mac
+1. Put your ntfy topic name in a file called `ntfy_topic.txt` in this folder
+   (one line). It's listed in `.gitignore`, so it never goes to GitHub.
+2. In Terminal:
+   ```bash
+   cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/app/charger-watch
+   bash run_on_mac.sh
+   ```
+3. Leave the window open. It checks every 5 minutes and keeps the Mac awake
+   (not when the lid is closed). Press **Ctrl+C** to stop.
+
+The first time, macOS may ask to allow notifications from "Script Editor":
+allow it, so the pop-ups show.
+
+To check the status once without notifications: `python charger_watch.py status`.
+
+## Settings
+
+Change them at the top of `run_on_mac.sh`:
+
+| Setting | Current | Meaning |
+|---|---|---|
+| `ACTIVE_HOURS` | `7-17` | Hours to send messages (Copenhagen time), 07:00–16:59 |
+| `WEEKDAYS_ONLY` | `1` | `1` = quiet on Sat/Sun, `0` = every day |
+| `NOTIFY_WHEN_GONE` | `1` | `1` = also message when both spaces are taken again |
+
+Stop the watcher with Ctrl+C and start it again for a change to take effect.
+Changes outside the active hours are kept and sent when the hours start, so the
+first message of the morning tells you where things stand.
+
+## GitHub Actions (not recommended)
+
+`.github/workflows/charger-watch.yml` can run the same check on GitHub every
+5 minutes, using a repository secret `NTFY_TOPIC`. In practice GitHub's
+scheduler didn't start any scheduled runs for this repo, and GitHub says
+scheduled runs can be delayed or dropped when it's busy. The Mac watcher is
+more reliable. To avoid double messages, disable the workflow: **Actions →
+charger-watch → ⋯ → Disable workflow**.
+
+## Other commands
+
+| Command | What it does |
+|---|---|
+| `python charger_watch.py status` | Print the current status once |
+| `python charger_watch.py check` | One check + notify on change (what the loop runs) |
+| `python charger_watch.py mine` | List Monta charge points your account can see |
+| `python charger_watch.py find` | Search Monta's open data near Diplomvej 381 |
 
 ## If Norlys data becomes available later
-If DTU Science Park adds you to its Monta team, or publishes the chargers, the
-script can use them. Set `MONTA_CLIENT_ID` and `MONTA_CLIENT_SECRET` as secrets
-and `NORLYS_EVSE_IDS` as a variable, and it switches to exact
-"Norlys plug + parking free" alerts. `python charger_watch.py mine` shows
-whether your Monta account can see them yet.
-# charger-watch
+If DTU Science Park adds you to its Monta team, or publishes the chargers,
+`python charger_watch.py mine` will list them. Then set `MONTA_CLIENT_ID`,
+`MONTA_CLIENT_SECRET` and `NORLYS_EVSE_IDS`, and the watcher switches to exact
+"Norlys plug free + parking free" alerts.
