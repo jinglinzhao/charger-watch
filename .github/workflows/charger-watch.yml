@@ -1,0 +1,50 @@
+name: charger-watch
+
+on:
+  schedule:
+    # Every 5 minutes, 06:00-18:55 UTC on weekdays (= 07:00-19:55 Copenhagen in winter).
+    # GitHub may delay scheduled runs by a few minutes when busy.
+    - cron: "*/5 6-18 * * 1-5"
+  workflow_dispatch: {}   # lets you press "Run workflow" by hand to test
+
+concurrency:
+  group: charger-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Remember the previous status between runs (so you only get pinged on changes)
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: charger-state-${{ github.run_id }}
+          restore-keys: charger-state-
+
+      - name: Check charger
+        env:
+          MONTA_CLIENT_ID: ${{ secrets.MONTA_CLIENT_ID }}
+          MONTA_CLIENT_SECRET: ${{ secrets.MONTA_CLIENT_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NORLYS_EVSE_IDS: ${{ vars.NORLYS_EVSE_IDS }}
+          PARKING_SPACES: "2"
+          ACTIVE_HOURS: "7-20"
+          WEEKDAYS_ONLY: "1"
+          NOTIFY_WHEN_GONE: "0"
+        run: python charger_watch.py check
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: charger-state-${{ github.run_id }}
