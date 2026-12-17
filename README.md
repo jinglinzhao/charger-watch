@@ -1,131 +1,134 @@
-# Charger watch – Diplomvej 381
+# Is there an EV charging spot free at Diplomvej 381?
 
-Tells you when a parking space may be free at the DTU Science Park EV chargers
-(Diplomvej 381, Kongens Lyngby), so you know whether it's worth going.
+A quick way to check whether it's worth walking or driving over to the EV
+chargers at **DTU Science Park, Diplomvej 381 (Kongens Lyngby)**, without
+opening several apps.
 
-The site has **4 plugs** (2 Norlys + 2 Clever) but only **2 parking spaces**.
-
-**Live status page:** <https://jinglinzhao.github.io/charger-watch/>
-(add it to your phone's home screen for a one-tap status icon)
+**👉 Live status: <https://jinglinzhao.github.io/charger-watch/>**
 
 <img src="docs/status-page.png" alt="Status page showing 'Full': both spaces taken by cars on the Clever chargers, Clever plugs 0 of 2 free" width="520">
 
-## What it does
+## Why this exists
 
-| Part | What you get | Where it runs |
+There are **4 chargers** here (2 Clever and 2 Norlys) but only **2 parking
+spaces**. So even when the Norlys app says a plug is available, both spaces may
+already be taken by cars charging on the Clever chargers. This page tells you
+how many cars are on the Clever chargers, and therefore whether a space can be free.
+
+## How to read it
+
+| Status | What it means | What to do |
 |---|---|---|
-| Status page (`index.html`) | Tap the home-screen icon → **Full**, **Maybe 1 space** or **Likely free**, plus the live Clever count. Refreshes every minute. | GitHub Pages (free, always on) |
-| Android widget (KWGT) | A 1×1 home-screen tile: the number of free Clever plugs on red / yellow / green, no tapping needed. | Your phone |
-| Watcher (`charger_watch.py` + `run_on_mac.sh`) | Push message on your phone (ntfy) **and** a macOS pop-up when a Clever car leaves, and again when the spaces fill up. Weekdays 07:00–17:00. | Your Mac, while the Terminal window is open |
+| 🔴 **Full** (0 Clever plugs free) | Both spaces are taken by Clever cars. | Don't go. |
+| 🟡 **Maybe 1 space** (1 free) | One space is free, unless a car is on a Norlys plug. | Check the Monta/Norlys app, then go. |
+| 🟢 **Likely free** (2 free) | No cars on the Clever chargers. | Check a Norlys plug says *Available*, then go. |
 
-### What it can see
-- **Clever:** live data from Clever's public web map (`clever.dk/ladekort`).
-  This is not an official API, so it can change without warning.
-- **Norlys:** not available. These plugs belong to DTU Science Park and aren't in
-  Monta's open data, and Monta's API refuses access to them (tested 17 Dec 2026).
-  Check the Monta or Norlys app for these.
+**Good to know**
+- It can only see the **Clever** chargers. The Norlys chargers' live status isn't
+  publicly available, so always glance at the Monta or Norlys app before going.
+- A car parked **without charging** can't be seen.
+- The data comes from Clever's public charging map. This is an unofficial
+  hobby project, not a Clever, Norlys, Monta or DTU service, and it may stop
+  working if they change their website.
 
-So it reasons from the Clever side:
+## Ways to use it
 
-| Cars on Clever plugs | Status page | Message |
-|---|---|---|
-| 2 | **Full**: both spaces taken | "Parking full again" (when it changes to this) |
-| 1 | **Maybe 1 space**: free unless a car is on a Norlys plug | "Parking may be free" (when it changes from Full) |
-| 0 | **Likely free** | (no new message) |
+Pick whichever you like. They're independent, so you can use one or several.
 
-A car parked on a Norlys plug, or parked without charging, can't be seen.
-Always check that a Norlys plug says **Available** in Monta before you drive over.
+### On any phone: add the status page to your home screen
+1. Open <https://jinglinzhao.github.io/charger-watch/> on your phone.
+2. **Android (Chrome):** tap **⋮ → Add to home screen**.
+   **iPhone (Safari):** tap **Share → Add to Home Screen**.
+3. Tap the yellow lightning icon whenever you want to check. The page refreshes
+   every minute while it's open.
 
-## Setup: 4 options
-
-These are **four separate ways** to see the status. They're **alternatives, not
-steps**: set up whichever you like, one or several, in any order. Each works on
-its own.
-
-| Option | What you get | Needs |
-|---|---|---|
-| [A. Status page](#option-a-status-page-tap-to-check) | Tap an icon → full status page | Phone browser |
-| [B. Android widget](#option-b-android-home-screen-widget-kwgt) | Always-visible coloured number on the home screen | KWGT app |
-| [C. Push alerts from your Mac](#option-c-push-alerts-from-your-mac) | Phone + Mac pop-up when a space frees up / fills | Mac on, ntfy app |
-| [D. Push alerts from GitHub](#option-d-push-alerts-from-github-actions-not-recommended) | Same alerts, run by GitHub | Unreliable timing |
-
-A and B show the status when **you look**; C and D **tell you** when it changes.
-
----
-
-### Option A: Status page (tap to check)
-
-1. GitHub repo → **Settings → Pages** → Branch: **main**, **/ (root)** → **Save**.
-2. On the phone, open <https://jinglinzhao.github.io/charger-watch/> in Chrome →
-   **⋮ → Add to home screen**.
-
-Tap the icon any time; the page refreshes every minute while open.
-
----
-
-### Option B: Android home-screen widget (KWGT)
+### On Android: an always-visible widget
+A small tile on your home screen that shows the number of free Clever plugs,
+coloured red, yellow or green, without opening anything.
 
 <img src="docs/widget-states.png" alt="Three widget tiles: red 0 (full), yellow 1 (maybe a space), green 2 (free)" width="430">
 
-| 0 Clever plugs free | 1 Clever plug free | 2 Clever plugs free |
-|:---:|:---:|:---:|
-| Red: parking full, don't go | Yellow: maybe a space, check Monta | Green: likely free |
-
-<sub>The 1 tile matches the real widget ([screenshot](docs/widget.png)); 0 and 2 are rendered with the same colours and layout.</sub>
-
-A 1×1 tile that shows the number of **free Clever plugs** and is coloured by it:
-**0 = red** (full), **1 = yellow** (maybe a space), **2 = green**, grey = no data.
-It updates by itself whenever the screen is on, about once a minute.
+<sub>The 1 tile is the real widget ([screenshot](docs/widget.png)); 0 and 2 are rendered with the same colours and layout.</sub>
 
 1. Install **KWGT** (Kustom Widget Maker) from the Play Store.
-2. Long-press the home screen → **Widgets** → **KWGT 1x1** → place it → tap it
+2. Long-press your home screen → **Widgets** → **KWGT 1x1** → place it → tap it
    to open the editor and pick an empty preset.
 3. **Store the number:** **GLOBALS** tab → **+** (top right) → Title `free`,
    Type **Text** → OK → tap the value and paste:
    ```
    $wg("https://clever.dk/api/v2/chargers/location/9c4cca79-5cbf-ea11-a812-000d3ad97943?t=" + df(hhmm), json, ".plugs[0].available")$
    ```
-   The `?t=` + time part changes every minute so KWGT fetches fresh data
-   instead of reusing its ~30-minute cache.
-4. **Coloured, half-transparent background:** **BACKGROUND** tab → Type
-   **Solid color** → tick the square on the right of **Color** → tap the
-   **calculator** icon in the top bar (switches it to a formula) → tap the
-   value and paste:
+4. **Coloured background:** **BACKGROUND** tab → Type **Solid color** → tick
+   the square on the right of **Color** → tap the **calculator** icon in the top
+   bar → tap the value and paste:
    ```
    $if(gv(free)="", "#808A8F98", gv(free)=0, "#80E5484D", gv(free)=1, "#80F5B400", "#802FBF71")$
    ```
-   Colours are `#AARRGGBB`: the leading `80` = 50 % opacity
-   (`B3` more solid, `4D` more see-through).
 5. **The number:** **ITEMS** → **+** → **Text** → tap the text value and paste
-   `$gv(free)$` → Size ≈ 60 (or bigger), colour white, centred (offsets 0).
-6. **Lightning bolt behind it:** **ITEMS** → **+** → **Font Icon** → pick a
-   lightning/bolt icon → Size ≈ 110 → colour `#59FFFFFF` (white, 35 %) →
-   centred. In the ITEMS list, drag the icon's **⋮⋮** handle **above** the Text
-   row so it's drawn behind the number.
+   `$gv(free)$` → Size about 60, colour white, centred.
+6. **Lightning bolt behind it (optional):** **ITEMS** → **+** → **Font Icon** →
+   pick a lightning/bolt icon → Size about 110 → colour `#59FFFFFF` (faint white)
+   → centred. In the ITEMS list, drag the icon's **⋮⋮** handle **above** the
+   Text row so it sits behind the number.
 7. Tap **save** (floppy icon).
 
-If a number seems stale, lock and unlock the phone. If it still lags, KWGT app
-→ Settings → Advanced options → **Update mode: Fast** (uses more battery).
+It updates by itself whenever your screen is on. If a number seems stale, lock
+and unlock the phone. If it still lags, open the KWGT app → **Settings → Advanced
+options → Update mode: Fast** (uses more battery).
+
+### Get a notification when a space frees up
+Push alerts ("Parking may be free" / "Parking full again") need a small script
+running on a computer. See [Push alerts](#push-alerts-run-it-yourself) in the
+technical section below.
 
 ---
 
-### Option C: Push alerts from your Mac
+# Technical details
 
-You get a message on your phone (ntfy) **and** a macOS pop-up when a Clever car
-leaves ("Parking may be free") and when both spaces are taken again
-("Parking full again"). Runs only while your Mac is on with the window open.
+*For running the alerts yourself or working on the code.*
 
-1. Install **ntfy** on your phone from the Play Store and subscribe to a private
-   topic name. Keep it private: anyone who knows it can read or send messages.
-2. Put the same topic name in a file called `ntfy_topic.txt` in this folder
-   (one line). It's listed in `.gitignore`, so it never goes to GitHub.
+## How it works
+
+- **Clever data:** `https://clever.dk/api/v2/chargers/location/9c4cca79-5cbf-ea11-a812-000d3ad97943`
+  is the public JSON behind Clever's web map (`clever.dk/ladekort`). `plugs[].available`
+  / `plugs[].total` give the free count. It allows cross-origin requests, so the
+  status page fetches it straight from the browser. Not an official API.
+- **Norlys data: not available.** These plugs (Monta charge points 6063408 and
+  6063410) belong to DTU Science Park. They aren't in Monta's AFIR open-data
+  feed, and Monta's Public API returns 403 for them (tested 17 Dec 2026).
+- **Logic:** 2 parking spaces. Cars on Clever = `total − available`. If that's
+  2, parking is full; otherwise a space may be free.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The status page (served by GitHub Pages from `main`, root) |
+| `charger_watch.py` | Checker + notifier (Python standard library only) |
+| `run_on_mac.sh` | Runs the checker every 5 minutes on a Mac |
+| `.github/workflows/charger-watch.yml` | Same checker on GitHub Actions (not recommended, see below) |
+| `ntfy_topic.txt` | Your private ntfy topic (git-ignored, never committed) |
+| `docs/` | Screenshots for this README |
+
+## Push alerts: run it yourself
+
+You get a message on your phone (via [ntfy](https://ntfy.sh)) **and** a macOS
+pop-up when a Clever car leaves ("Parking may be free") and when both spaces
+are taken again ("Parking full again").
+
+### Option 1: on your Mac (recommended)
+Runs only while the Mac is on with the Terminal window open.
+
+1. Install **ntfy** on your phone and subscribe to a hard-to-guess topic name.
+   Keep it private: anyone who knows it can read or send messages.
+2. Put the same topic name in `ntfy_topic.txt` in this folder (one line).
 3. In Terminal:
    ```bash
-   cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/app/charger-watch
+   cd path/to/charger-watch
    bash run_on_mac.sh
    ```
 4. Leave the window open. It checks every 5 minutes and keeps the Mac awake
-   (not when the lid is closed). Press **Ctrl+C** to stop.
+   (not when the lid is closed). **Ctrl+C** stops it.
 
 The first time, macOS may ask to allow notifications from "Script Editor":
 allow it, so the pop-ups show.
@@ -138,28 +141,23 @@ allow it, so the pop-ups show.
 | `WEEKDAYS_ONLY` | `1` | `1` = quiet on Sat/Sun, `0` = every day |
 | `NOTIFY_WHEN_GONE` | `1` | `1` = also message when both spaces are taken again |
 
-Stop with Ctrl+C and start again for a change to take effect. Changes outside the
-active hours are kept and sent when the hours start, so the first message of the
-morning tells you where things stand.
+Restart the script after a change. Changes outside the active hours are kept and
+sent when the hours start, so the first message of the morning tells you where
+things stand.
 
----
-
-### Option D: Push alerts from GitHub Actions (not recommended)
-
-`.github/workflows/charger-watch.yml` can run the same check on GitHub every
-5 minutes, so it works even when your Mac is off. Setup: install **ntfy** on the
-phone (as in Option C), add a repository secret `NTFY_TOPIC` with your topic
-name (**Settings → Secrets and variables → Actions**), and enable the workflow
-under **Actions**. Its settings are in the workflow file under
+### Option 2: on GitHub Actions (not recommended)
+`.github/workflows/charger-watch.yml` runs the same check on GitHub every
+5 minutes, so it works even when your Mac is off. Add a repository secret
+`NTFY_TOPIC` (**Settings → Secrets and variables → Actions**) and enable the
+workflow under **Actions**. Its settings are in the workflow file under
 `- name: Check charger` → `env:`.
 
 In practice GitHub's scheduler didn't start any scheduled runs for this repo,
-and GitHub says scheduled runs can be delayed or dropped when it's busy, so
-Option C is more reliable. Use **C or D, not both**, or you'll get every alert
-twice. To turn D off: **Actions → charger-watch → ⋯ → Disable workflow**.
+and GitHub says scheduled runs can be delayed or dropped when it's busy. Use
+**Option 1 or 2, not both**, or every alert arrives twice. To turn this off:
+**Actions → charger-watch → ⋯ → Disable workflow**.
 
-
-## Other commands
+## Commands
 
 | Command | What it does |
 |---|---|
@@ -167,9 +165,10 @@ twice. To turn D off: **Actions → charger-watch → ⋯ → Disable workflow**
 | `python charger_watch.py check` | One check + notify on change (what the loop runs) |
 | `python charger_watch.py mine` | List Monta charge points your account can see |
 | `python charger_watch.py find` | Search Monta's open data near Diplomvej 381 |
+| `python charger_watch.py probe` | Try reading Monta charge points 6063408/6063410 |
 
 ## If Norlys data becomes available later
 If DTU Science Park adds you to its Monta team, or publishes the chargers,
 `python charger_watch.py mine` will list them. Then set `MONTA_CLIENT_ID`,
-`MONTA_CLIENT_SECRET` and `NORLYS_EVSE_IDS`, and the watcher switches to exact
+`MONTA_CLIENT_SECRET` and `NORLYS_EVSE_IDS`, and the checker switches to exact
 "Norlys plug free + parking free" alerts.
