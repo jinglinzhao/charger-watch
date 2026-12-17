@@ -50,6 +50,17 @@ coloured red, yellow or green, without opening anything.
 
 <sub>The 1 tile is the real widget ([screenshot](docs/widget.png)); 0 and 2 are rendered with the same colours and layout.</sub>
 
+**Quick way: import the ready-made widget** (needs **KWGT Pro**, the paid unlock;
+the free version can't import presets)
+1. On your phone, download [`kwgt/charger_watch.kwgt`](kwgt/charger_watch.kwgt)
+   (tap **⋯ → Download** / the download icon on that GitHub page).
+2. Long-press your home screen → **Widgets** → **KWGT 1x1** → place it → tap it.
+3. Tap **☰ → Import** (or the folder icon) and pick `charger_watch.kwgt` from
+   **Downloads**.
+4. Tap **save**. Done.
+
+**Free way: build it yourself** (about 10 minutes, free KWGT)
+
 1. Install **KWGT** (Kustom Widget Maker) from the Play Store.
 2. Long-press your home screen → **Widgets** → **KWGT 1x1** → place it → tap it
    to open the editor and pick an empty preset.
@@ -107,6 +118,7 @@ technical section below.
 | `charger_watch.py` | Checker + notifier (Python standard library only) |
 | `run_on_mac.sh` | Runs the checker every 5 minutes on a Mac |
 | `.github/workflows/charger-watch.yml` | Same checker on GitHub Actions (not recommended, see below) |
+| `kwgt/charger_watch.kwgt` | The Android widget as a KWGT preset (import needs KWGT Pro) |
 | `ntfy_topic.txt` | Your private ntfy topic (git-ignored, never committed) |
 | `docs/` | Screenshots for this README |
 
