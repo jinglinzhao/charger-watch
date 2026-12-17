@@ -8,6 +8,8 @@ The site has **4 plugs** (2 Norlys + 2 Clever) but only **2 parking spaces**.
 **Live status page:** <https://jinglinzhao.github.io/charger-watch/>
 (add it to your phone's home screen for a one-tap status icon)
 
+<img src="docs/status-page.png" alt="Status page showing 'Full': both spaces taken by cars on the Clever chargers, Clever plugs 0 of 2 free" width="520">
+
 ## What it does
 
 | Part | What you get | Where it runs |
