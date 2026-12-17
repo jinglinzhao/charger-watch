@@ -65,7 +65,13 @@ Tap the icon any time; the page refreshes every minute while open.
 
 ### Option B: Android home-screen widget (KWGT)
 
-<img src="docs/widget.png" alt="Widget: yellow tile with a big 1 over a faint lightning bolt" width="135">
+<img src="docs/widget-states.png" alt="Three widget tiles: red 0 (full), yellow 1 (maybe a space), green 2 (free)" width="430">
+
+| 0 Clever plugs free | 1 Clever plug free | 2 Clever plugs free |
+|:---:|:---:|:---:|
+| Red: parking full, don't go | Yellow: maybe a space, check Monta | Green: likely free |
+
+<sub>The 1 tile matches the real widget ([screenshot](docs/widget.png)); 0 and 2 are rendered with the same colours and layout.</sub>
 
 A 1×1 tile that shows the number of **free Clever plugs** and is coloured by it:
 **0 = red** (full), **1 = yellow** (maybe a space), **2 = green**, grey = no data.
