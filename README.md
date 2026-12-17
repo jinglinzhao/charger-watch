@@ -55,7 +55,38 @@ It should print something like `Clever 0/2 available`.
 | `WEEKDAYS_ONLY` | `1` | Quiet on weekends |
 | `NOTIFY_WHEN_GONE` | `0` | `1` = also notify when both spaces are taken again |
 
-The `cron` line is in UTC. `6-18` covers about 07–20 in winter.
+**How to change a setting**
+
+They're in `.github/workflows/charger-watch.yml`, under the step
+`- name: Check charger` → `env:`. Each line looks like this:
+
+```yaml
+          ACTIVE_HOURS: "7-20"
+          WEEKDAYS_ONLY: "1"
+          NOTIFY_WHEN_GONE: "0"
+```
+
+To change one, either:
+- **On GitHub:** open the repo → **Code** → `.github/workflows/charger-watch.yml`
+  → pencil icon (Edit) → change the value between the quotes → **Commit changes**.
+- **On your Mac:** edit the file in a text editor, then
+  `git commit -am "Change settings" && git push`.
+
+The new value takes effect from the next run.
+
+Examples:
+- Only notify 8:00–17:00: `ACTIVE_HOURS: "8-17"`
+- Get a message when the spaces fill up again: `NOTIFY_WHEN_GONE: "1"`
+- Include weekends: set `WEEKDAYS_ONLY: "0"` **and** change the `cron` line's
+  ending `1-5` to `*`. The cron line decides when checks run, and
+  `WEEKDAYS_ONLY` decides when messages are sent.
+
+**When checks run (the `cron` line)**
+
+`- cron: "*/5 6-18 * * 1-5"` means every 5 minutes, hours 6–18 **UTC**,
+Monday–Friday. UTC is 1 hour behind Copenhagen in winter and 2 hours behind in
+summer, so `6-18` is about 07:00–20:00 in winter. To check every 10 minutes,
+use `*/10`. GitHub can delay scheduled runs by a few minutes when it's busy.
 
 ## If Norlys data becomes available later
 If DTU Science Park adds you to its Monta team, or publishes the chargers, the

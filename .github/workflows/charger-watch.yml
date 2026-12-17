@@ -37,9 +37,9 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NORLYS_EVSE_IDS: ${{ vars.NORLYS_EVSE_IDS }}
           PARKING_SPACES: "2"
-          ACTIVE_HOURS: "7-20"
+          ACTIVE_HOURS: "7-17"
           WEEKDAYS_ONLY: "1"
-          NOTIFY_WHEN_GONE: "0"
+          NOTIFY_WHEN_GONE: "1"
         run: python charger_watch.py check
 
       - name: Save state
